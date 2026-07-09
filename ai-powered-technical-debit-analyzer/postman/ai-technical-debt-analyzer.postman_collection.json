@@ -1,0 +1,133 @@
+{
+  "info": {
+    "name": "AI Technical Debt Analyzer",
+    "description": "REST API for the AI-Powered Technical Debt Analyzer backend. Every /api/** request requires a Bearer JWT (see the {{jwt_token}} collection variable). Mint a local token with:\n\nmvn compile exec:java -Dexec.mainClass=com.techdebt.analyzer.security.JwtTokenGenerator -Dexec.args=\"<base64-secret> myuser 24\"\n\n...using the same secret configured in security.jwt.secret / JWT_SECRET.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{jwt_token}}", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8080", "type": "string" },
+    { "key": "jwt_token", "value": "PASTE_A_VALID_JWT_HERE", "type": "string" },
+    { "key": "analysis_id", "value": "1", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Analysis",
+      "item": [
+        {
+          "name": "Upload zip and scan",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{base_url}}/api/analysis/upload", "host": ["{{base_url}}"], "path": ["api", "analysis", "upload"] },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": "" },
+                { "key": "projectName", "value": "My Project", "type": "text" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Scan a GitHub repository",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/analysis/github", "host": ["{{base_url}}"], "path": ["api", "analysis", "github"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"repoUrl\": \"https://github.com/owner/repo\",\n  \"branch\": \"main\",\n  \"token\": \"\",\n  \"projectName\": \"Repo Scan\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List all analyses",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/api/analysis", "host": ["{{base_url}}"], "path": ["api", "analysis"] }
+          }
+        },
+        {
+          "name": "Get one analysis",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/analysis/{{analysis_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "analysis", "{{analysis_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Get issues for an analysis (paginated, filterable)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/analysis/{{analysis_id}}/issues?page=0&size=25&severity=HIGH",
+              "host": ["{{base_url}}"],
+              "path": ["api", "analysis", "{{analysis_id}}", "issues"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "25" },
+                { "key": "severity", "value": "HIGH", "description": "Optional: LOW | MEDIUM | HIGH | CRITICAL" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete an analysis",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/analysis/{{analysis_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "analysis", "{{analysis_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "Download Markdown report",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/analysis/{{analysis_id}}/report",
+              "host": ["{{base_url}}"],
+              "path": ["api", "analysis", "{{analysis_id}}", "report"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Docs",
+      "item": [
+        {
+          "name": "OpenAPI JSON",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": { "raw": "{{base_url}}/v3/api-docs", "host": ["{{base_url}}"], "path": ["v3", "api-docs"] }
+          }
+        },
+        {
+          "name": "Swagger UI",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": { "raw": "{{base_url}}/swagger-ui.html", "host": ["{{base_url}}"], "path": ["swagger-ui.html"] }
+          }
+        }
+      ]
+    }
+  ]
+}
